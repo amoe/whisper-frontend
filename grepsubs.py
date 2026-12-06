@@ -1,3 +1,5 @@
+import pdb
+import json
 import pysrt
 import re
 import psycopg2
@@ -10,6 +12,7 @@ parser.add_argument("-i", '--ignore-case', action='store_true')
 parser.add_argument('-m', '--match-path', action='store', help='only search subtitles where pathname matches the given regex')
 parser.add_argument('-l', "--list-matches", action='store_true')
 parser.add_argument('-w', '--word', action='store_true', help='treat PATTERN as a whole word')
+parser.add_argument('-j', '--json', action='store_true', help='output JSON')
 parser.add_argument('pattern', type=str)
 args = parser.parse_args()
 
@@ -45,9 +48,11 @@ if args.word:
 else:
     requested = args.pattern
 
-print("Loading subs")
+print("Loading subs", file=sys.stderr)
 results = slurp_subtitles(config)
-print("Loaded", len(results), "subs")
+print("Loaded", len(results), "subs", file=sys.stderr)
+
+json_values = []
 
 for subtitles, pathname in results:
     if args.match_path:
@@ -70,4 +75,10 @@ for subtitles, pathname in results:
             if args.list_matches:
                 print(pathname)
             else:
-                print(f'{pathname}: {item_text}')
+                if args.json:
+                    json_values.append({'pathname': pathname, 'item_text': item_text, 'start': str(item.start)})
+                else:
+                    print(f'{pathname}: {item_text}')
+
+if args.json:
+    json.dump(json_values, sys.stdout, indent=4)
