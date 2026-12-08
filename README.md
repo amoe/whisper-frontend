@@ -61,3 +61,12 @@ It's possible to deploy this on Windows using the following method:
 Do this after installing the software to a venv using Poetry
 
 The entry point is `whisper_frontend/server.py`.
+
+# ffprobe
+
+The server expects to be able to locate the 'ffprobe' binary.  This can be
+installed however you like.
+
+On Windows, it is tested with:
+
+    winget install --id Gyan.FFmpeg --exact
