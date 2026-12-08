@@ -2,6 +2,10 @@ from xmlrpc.client import ServerProxy
 import configparser
 import psycopg2
 import sys
+import argparse
+import pdb
+import random
+import re
 
 """
 Send jobs for everything not yet analysed in a given directory.
@@ -11,6 +15,19 @@ on the command line.
 
 Also provide a language code e.g. 'en', 'fr'.
 """
+
+def get_language_code(args, path_file: str) -> str:
+    if args.language:
+        return args.language
+    else:
+        # Try to infer the language from the file name.
+        g = re.fullmatch(r'([^\.]*)\.([a-z][a-z])\.lst', path_file)
+
+        if not g:
+            raise Exception('Unable to detect language.')
+        else:
+            return g.group(2)
+
 
 def fetch_transcribed(config):
     conn_args = {
@@ -31,6 +48,13 @@ def fetch_transcribed(config):
 
     return result
 
+parser = argparse.ArgumentParser()
+parser.add_argument("-n", '--dry-run', action='store_true')
+parser.add_argument("-v", '--verbose', action='store_true')
+parser.add_argument('-s', '--shuffle', action='store_true')
+parser.add_argument('-l', '--language', action='store', help='specify language')
+parser.add_argument('path', type=str)
+args = parser.parse_args()
 
 config = configparser.ConfigParser()
     
@@ -39,8 +63,9 @@ with open('whisper-frontend.ini') as f:
 
 transcribed = set(fetch_transcribed(config))
 
-path_file = sys.argv[1]
-language_code = sys.argv[2]
+path_file = args.path
+
+language_code = get_language_code(args, path_file)
 
 with open(path_file) as f:
     lines = set([l.rstrip() for l in f.readlines()])
@@ -52,7 +77,23 @@ print(len(transcribed))
 print(len(lines))
 print("I will submit", len(diff), "files to the job server.")
 
+total_completed = len(diff) / len(lines)
+pct = int(total_completed * 100.0)
 
-with ServerProxy('http://elang:49152/') as proxy:
-    for path in diff:
-        proxy.start_job(path, language_code)
+print("Amount left to do: ", f'{pct}%')
+
+if args.verbose:
+    for x in diff:
+        print(x)
+
+
+if args.dry_run:
+    print("Stopping as dry run was requested.")
+else:
+    with ServerProxy('http://elang:49152/') as proxy:
+        file_list = list(diff)
+        if args.shuffle:
+            random.shuffle(file_list)
+        
+        for path in file_list:
+            proxy.start_job(path, language_code)
