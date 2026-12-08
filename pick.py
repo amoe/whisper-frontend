@@ -1,8 +1,14 @@
 import psycopg2
 import configparser
 import sys
+import argparse
 
-def get_filename(config):
+parser = argparse.ArgumentParser()
+parser.add_argument('pattern', type=str)
+args = parser.parse_args()
+
+
+def get_filename(config, pattern):
     conn_args = {
         'host': config.get('main', 'db_hostname'),
         'dbname': config.get('main', 'db_name'),
@@ -14,7 +20,9 @@ def get_filename(config):
     cur = conn.cursor()
 
     
-    cur.execute("SELECT pathname FROM item ORDER BY RANDOM() LIMIT 5")
+    cur.execute(
+        f"SELECT pathname FROM item WHERE pathname ILIKE '%{pattern}%' ORDER BY RANDOM()  LIMIT 5"
+    )
 
     qry_result = cur.fetchone()
 
@@ -31,11 +39,12 @@ def get_filename(config):
 
 
 config = configparser.ConfigParser()
+
     
 with open('whisper-frontend.ini') as f:
     config.read_file(f)
 
-filename = get_filename(config)
+filename = get_filename(config, args.pattern)
 if filename is None:
     raise Exception(f'subs not found for item: {requested!r}')
     
