@@ -7,6 +7,8 @@ import configparser
 import sys
 import argparse
 
+CONFIGURATION_PATH = '/usr/local/etc/whisper-frontend.ini'
+
 parser = argparse.ArgumentParser()
 parser.add_argument("-i", '--ignore-case', action='store_true')
 parser.add_argument('-m', '--match-path', action='store', help='only search subtitles where pathname matches the given regex')
@@ -40,7 +42,7 @@ def slurp_subtitles(config):
 
 config = configparser.ConfigParser()
 
-with open('whisper-frontend.ini') as f:
+with open(CONFIGURATION_PATH) as f:
     config.read_file(f)
 
 if args.word:
