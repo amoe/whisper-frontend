@@ -2,11 +2,13 @@ import psycopg2
 import configparser
 from typing import Optional, Any, List, Tuple
 
+CONFIGURATION_PATH = '/usr/local/etc/whisper-frontend.ini'
+
 class SubtitleRepository:
     def __init__(self):
         self.config = configparser.ConfigParser()
 
-        with open('whisper-frontend.ini') as f:
+        with open(CONFIGURATION_PATH) as f:
             self.config.read_file(f)
 
     def read(self, path: str) -> Optional[str]:
