@@ -2,6 +2,8 @@ import psycopg2
 import configparser
 import sys
 
+CONFIGURATION_PATH = '/usr/local/etc/whisper-frontend.ini'
+
 def get_subtitles(path, config):
     conn_args = {
         'host': config.get('main', 'db_hostname'),
@@ -31,7 +33,7 @@ def get_subtitles(path, config):
 
 config = configparser.ConfigParser()
     
-with open('whisper-frontend.ini') as f:
+with open(CONFIGURATION_PATH) as f:
     config.read_file(f)
 
 requested = sys.argv[1]
