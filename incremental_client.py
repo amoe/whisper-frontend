@@ -16,6 +16,8 @@ on the command line.
 Also provide a language code e.g. 'en', 'fr'.
 """
 
+CONFIGURATION_PATH = '/usr/local/etc/whisper-frontend.ini'
+
 def get_language_code(args, path_file: str) -> str:
     if args.language:
         return args.language
@@ -58,7 +60,7 @@ args = parser.parse_args()
 
 config = configparser.ConfigParser()
     
-with open('whisper-frontend.ini') as f:
+with open(CONFIGURATION_PATH) as f:
     config.read_file(f)
 
 transcribed = set(fetch_transcribed(config))
