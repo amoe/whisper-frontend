@@ -3,6 +3,9 @@ import configparser
 import sys
 import argparse
 
+CONFIGURATION_PATH = '/usr/local/etc/whisper-frontend.ini'
+
+
 parser = argparse.ArgumentParser()
 parser.add_argument('pattern', type=str)
 args = parser.parse_args()
@@ -39,9 +42,8 @@ def get_filename(config, pattern):
 
 
 config = configparser.ConfigParser()
-
     
-with open('whisper-frontend.ini') as f:
+with open(CONFIGURATION_PATH) as f:
     config.read_file(f)
 
 filename = get_filename(config, args.pattern)
