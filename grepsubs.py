@@ -15,6 +15,7 @@ parser.add_argument('-m', '--match-path', action='store', help='only search subt
 parser.add_argument('-l', "--list-matches", action='store_true')
 parser.add_argument('-w', '--word', action='store_true', help='treat PATTERN as a whole word')
 parser.add_argument('-j', '--json', action='store_true', help='output JSON')
+parser.add_argument('-v', '--verbose', action='store_true', help='print status information')
 parser.add_argument('pattern', type=str)
 args = parser.parse_args()
 
@@ -50,9 +51,11 @@ if args.word:
 else:
     requested = args.pattern
 
-print("Loading subs", file=sys.stderr)
+if args.verbose:
+    print("Loading subs", file=sys.stderr)
 results = slurp_subtitles(config)
-print("Loaded", len(results), "subs", file=sys.stderr)
+if args.verbose:
+    print("Loaded", len(results), "subs", file=sys.stderr)
 
 json_values = []
 
